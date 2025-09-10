@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}订单详情{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3>订单信息</h3>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">订单号</dt>
+                        <dd class="col-sm-9">{{ order.id }}</dd>
+                        
+                        <dt class="col-sm-3">下单日期</dt>
+                        <dd class="col-sm-9">{{ order.created_at|date:"Y-m-d H:i" }}</dd>
+                        
+                        <dt class="col-sm-3">总金额</dt>
+                        <dd class="col-sm-9">¥{{ order.get_total_cost|floatformat:2 }}</dd>
+                        
+                        <dt class="col-sm-3">订单状态</dt>
+                        <dd class="col-sm-9">{% if order.is_paid %}<span class="badge bg-success">已支付</span>{% else %}<span class="badge bg-warning">待支付</span>{% endif %}</dd>
+                    </dl>
+                    
+                    <h4>订单商品</h4>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>商品</th>
+                                <th>单价</th>
+                                <th>数量</th>
+                                <th>小计</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>¥{{ item.product.price }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>¥{{ item.get_cost }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'orders:order_list' %}" class="btn btn-secondary">返回订单列表</a>
+                        <a href="{% url 'orders:order_list' %}" class="btn btn-sm btn-danger">立即支付</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}编辑产品{% endblock %}
+
+{% block content %}
+<style>
+    .edit-product-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    .page-title {
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #3498db;
+    }
+    
+    .form-card {
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        padding: 2rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #34495e;
+    }
+    
+    /* 表单元素样式 */
+    .form-card input[type="text"],
+    .form-card input[type="number"],
+    .form-card textarea,
+    .form-card select,
+    .form-card input[type="file"] {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #bdc3c7;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: border-color 0.3s, box-shadow 0.3s;
+        box-sizing: border-box;
+    }
+    
+    .form-card textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+    
+    /* 复选框样式 */
+    .form-check {
+        display: flex;
+        align-items: center;
+        margin-top: 0.5rem;
+    }
+    
+    .form-check input[type="checkbox"] {
+        width: auto;
+        margin-right: 0.5rem;
+        transform: scale(1.1);
+    }
+    
+    /* 输入框焦点状态 */
+    .form-card input:focus,
+    .form-card textarea:focus,
+    .form-card select:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    
+    /* 图片预览区域 */
+    .image-preview {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 6px;
+        background-color: #f8f9fa;
+    }
+    
+    .preview-img {
+        max-width: 200px;
+        max-height: 200px;
+        border-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* 按钮样式 */
+    .btn-group {
+        margin-top: 2rem;
+        display: flex;
+        gap: 1rem;
+    }
+    
+    .btn-save {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.1s;
+    }
+    
+    .btn-save:hover {
+        background-color: #2980b9;
+    }
+    
+    .btn-cancel {
+        background-color: #6c757d;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        text-decoration: none;
+    }
+    
+    .btn-cancel:hover {
+        background-color: #5a6268;
+        color: white;
+    }
+    
+    /* 错误提示样式 */
+    .error-message {
+        background-color: #f8d7da;
+        border-left: 4px solid #e74c3c;
+        border-radius: 4px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .error-message h4 {
+        color: #721c24;
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+    }
+    
+    .error-message ul {
+        margin: 0;
+        padding-left: 1.5rem;
+        color: #721c24;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .form-card {
+            padding: 1.5rem;
+        }
+        
+        .btn-group {
+            flex-direction: column;
+        }
+        
+        .btn-save, .btn-cancel {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="edit-product-container">
+    <h2 class="page-title">编辑产品</h2>
+    
+    <div class="form-card">
+        {% if form.errors %}
+            <div class="error-message">
+                <h4>表单验证失败，请修正以下错误：</h4>
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_name" class="form-label">产品名称</label>
+                {{ form.name }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_slug" class="form-label">URL别名</label>
+                {{ form.slug }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_description" class="form-label">产品描述</label>
+                {{ form.description }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_price" class="form-label">价格</label>
+                {{ form.price }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_stock" class="form-label">库存</label>
+                {{ form.stock }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_image" class="form-label">产品图片</label>
+                {{ form.image }}
+                
+                {% if form.instance.image %}
+                <div class="image-preview">
+                    <p>当前图片：</p>
+                    <img src="{{ form.instance.image.url }}" alt="{{ form.instance.name }}" class="preview-img">
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_category" class="form-label">类别</label>
+                {{ form.category }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_available" class="form-label">是否上架</label>
+                <div class="form-check">
+                    {{ form.available }}
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button type="submit" class="btn-save">保存更改</button>
+                <a href="{% url 'products:product_list' %}" class="btn-cancel">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

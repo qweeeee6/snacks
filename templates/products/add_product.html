@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}添加产品{% endblock %}
+
+{% block content %}
+<style>
+    /* 容器布局：居中+响应式 */
+    .product-form-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    /* 卡片式表单容器：阴影+圆角+内边距 */
+    .form-card {
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        padding: 2rem;
+        margin-top: 1rem;
+    }
+    
+    /* 标题样式：底部边框+配色 */
+    .form-title {
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #3498db;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+    
+    /* 表单组间距：控制每个字段的上下距离 */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    /* 标签样式：加粗+配色+间距 */
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #34495e;
+        font-size: 1rem;
+    }
+    
+    /* 核心：匹配所有表单输入元素，统一样式（无需add_class） */
+    .form-card input[type="text"],    /* 产品名称、URL别名 */
+    .form-card input[type="number"],  /* 价格、库存 */
+    .form-card textarea,              /* 产品描述 */
+    .form-card select,                /* 类别下拉框 */
+    .form-card input[type="file"]     /* 图片上传框 */ {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #bdc3c7;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: border-color 0.3s, box-shadow 0.3s;
+        box-sizing: border-box; /* 确保padding不撑大宽度 */
+    }
+    
+    /* 文本域特殊处理：最小高度+可垂直resize */
+    .form-card textarea {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.5; /* 优化文本可读性 */
+    }
+    
+    /* 输入框焦点状态：高亮边框+阴影 */
+    .form-card input:focus,
+    .form-card textarea:focus,
+    .form-card select:focus {
+        outline: none; /* 去掉默认焦点边框 */
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2); /* 柔和的焦点阴影 */
+    }
+    
+    /* 提交按钮样式：配色+交互效果 */
+    .btn-submit {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.1s;
+    }
+    
+    /* 按钮悬停：加深颜色 */
+    .btn-submit:hover {
+        background-color: #2980b9;
+    }
+    
+    /* 按钮点击：轻微下压效果 */
+    .btn-submit:active {
+        transform: translateY(2px);
+    }
+    
+    /* 错误提示区域：红色主题+左边框强调 */
+    .error-message {
+        background-color: #f8d7da;
+        border-left: 4px solid #e74c3c;
+        border-radius: 4px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .error-message h4 {
+        color: #721c24;
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .error-message ul {
+        margin: 0;
+        padding-left: 1.5rem;
+        color: #721c24;
+        line-height: 1.6;
+    }
+    
+    /* 响应式适配：小屏幕下缩小卡片内边距 */
+    @media (max-width: 768px) {
+        .form-card {
+            padding: 1.5rem;
+        }
+        
+        .form-title {
+            font-size: 1.3rem;
+        }
+        
+        .btn-submit {
+            width: 100%; /* 小屏幕下按钮全屏 */
+        }
+    }
+</style>
+
+<div class="product-form-container">
+    <div class="form-card">
+        <h2 class="form-title">添加新产品</h2>
+        
+        <!-- 表单错误提示 -->
+        {% if form.errors %}
+            <div class="error-message">
+                <h4>表单验证失败，请修正以下错误：</h4>
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <!-- 表单主体：不使用任何过滤器 -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_name" class="form-label">产品名称</label>
+                {{ form.name }} <!-- 无add_class，通过CSS选择器加样式 -->
+            </div>
+            
+            <div class="form-group">
+                <label for="id_slug" class="form-label">URL别名</label>
+                {{ form.slug }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_description" class="form-label">产品描述</label>
+                {{ form.description }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_price" class="form-label">价格</label>
+                {{ form.price }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_stock" class="form-label">库存</label>
+                {{ form.stock }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_image" class="form-label">产品图片</label>
+                {{ form.image }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_category" class="form-label">类别</label>
+                {{ form.category }}
+            </div>
+            
+            <div style="text-align: center;">
+                <button type="submit" class="btn-submit">添加产品</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

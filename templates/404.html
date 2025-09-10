@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}页面未找到 - 零食小店{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="error-container">
+                <div class="error-icon">
+                    <i class="fas fa-exclamation-circle text-muted"></i>
+                </div>
+                <h1 class="display-1 text-muted">404</h1>
+                <h2 class="mt-3">页面未找到</h2>
+                <p class="lead text-muted mt-3">
+                    抱歉，您请求的页面不存在或已被移动。<br>
+                    请检查网址拼写或返回主页。
+                </p>
+                <div class="mt-4">
+                    <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg">
+                        返回首页
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

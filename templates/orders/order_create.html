@@ -1,0 +1,370 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}创建订单 - 零食小店{% endblock %}
+
+{% block content %}
+<!-- 引入Font Awesome图标（仅用于基础提示，不影响导航栏） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+
+<style>
+    /* 注：完全不包含任何导航栏（如.navbar/.nav）相关样式，确保导航栏继承base.html原有样式 */
+
+    /* 1. 页面核心容器（仅控制订单模块布局，不影响全局导航） */
+    .order-page-container {
+        max-width: 1200px;
+        margin: 2.5rem auto;
+        padding: 0 1.5rem;
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        color: #2c3e50; /* 文本主色，与base.html保持协调 */
+    }
+
+    /* 2. 订单卡片样式（独立于导航栏，不冲突） */
+    .order-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border: none;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    .order-card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    /* 3. 卡片头部（仅作用于订单模块内卡片） */
+    .order-card-header {
+        background: #f8fafc;
+        padding: 1.25rem 1.75rem;
+        border-bottom: 1px solid #d1d5db;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+    .order-card-header h3 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 600;
+    }
+    .order-card-header .icon {
+        font-size: 1.3rem;
+        color: #3498db; /* 主色，与前序页面统一 */
+    }
+
+    /* 4. 卡片主体（仅作用于订单模块） */
+    .order-card-body {
+        padding: 1.75rem;
+    }
+
+    /* 5. 表单样式（独立于导航栏表单） */
+    .order-form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+    .order-form-label {
+        position: absolute;
+        top: 0.9rem;
+        left: 0.75rem;
+        background: #fff;
+        padding: 0 0.3rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        pointer-events: none;
+    }
+    .order-form-input {
+        width: 100%;
+        padding: 0.9rem 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 1rem;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+        placeholder: " "; /* 空占位符确保label上浮生效 */
+    }
+    /* 纯CSS实现label上浮，不影响导航栏 */
+    .order-form-input:focus + .order-form-label,
+    .order-form-input:not(:placeholder-shown) + .order-form-label {
+        top: -0.5rem;
+        left: 0.5rem;
+        font-size: 0.85rem;
+        color: #3498db;
+    }
+    .order-form-input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+    }
+
+    /* 6. 订单摘要表格（仅作用于右侧摘要模块） */
+    .order-summary-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 0.75rem;
+        margin-bottom: 0;
+    }
+    .order-summary-table tbody tr:hover {
+        background: rgba(52, 152, 219, 0.1);
+        border-radius: 8px;
+    }
+    .order-summary-table td {
+        padding: 0.6rem 0.3rem;
+        font-size: 0.95rem;
+    }
+    .order-summary-table td:last-child {
+        text-align: right;
+    }
+    /* 总计行高亮 */
+    .summary-total-row {
+        border-top: 2px solid rgba(52, 152, 219, 0.1);
+        margin-top: 0.5rem;
+    }
+    .summary-total-row td {
+        padding-top: 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2980b9;
+    }
+
+    /* 7. 提交按钮（仅作用于订单提交按钮） */
+    .order-submit-btn {
+        background: #3498db;
+        color: #fff;
+        border: none;
+        padding: 0.9rem 2rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    .order-submit-btn:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(52, 152, 219, 0.25);
+    }
+    .order-submit-btn:active {
+        transform: translateY(0);
+        box-shadow: 0 3px 6px rgba(52, 152, 219, 0.2);
+    }
+
+    /* 8. 错误提示（仅作用于订单表单） */
+    .order-error-text {
+        color: #e74c3c;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        display: block;
+    }
+    .order-alert-danger {
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c3c;
+        border: 1px solid rgba(231, 76, 60, 0.2);
+        padding: 1rem 1.25rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* 9. 辅助文本（仅作用于订单模块） */
+    .order-muted-text {
+        color: #64748b;
+        font-size: 0.875rem;
+        margin-top: 1rem;
+    }
+
+    /* 10. 响应式适配（仅作用于订单模块布局） */
+    @media (max-width: 768px) {
+        .order-page-container {
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+        .order-card-header {
+            padding: 1rem 1.25rem;
+        }
+        .order-card-header h3 {
+            font-size: 1rem;
+        }
+        .order-card-body {
+            padding: 1.25rem 1rem;
+        }
+        .order-form-group {
+            margin-bottom: 1.25rem;
+        }
+        .summary-total-row td {
+            font-size: 1rem;
+        }
+    }
+</style>
+
+<!-- 订单模块容器：完全独立于导航栏，不嵌套/修改导航栏结构 -->
+<div class="order-page-container">
+    <div class="row">
+        <!-- 左侧：订单信息表单 -->
+        <div class="col-md-8">
+            <div class="order-card">
+                <div class="order-card-header">
+                    <i class="fa fa-address-card icon"></i>
+                    <h3>收货信息</h3>
+                </div>
+                <div class="order-card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- 全局表单错误 -->
+                        {% if form.non_field_errors %}
+                            <div class="order-alert-danger">
+                                <i class="fa fa-exclamation-circle"></i>
+                                <span>{{ form.non_field_errors.0 }}</span>
+                            </div>
+                        {% endif %}
+
+                        <!-- 姓 + 名 -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="order-form-group">
+                                    <input type="text" name="{{ form.first_name.name }}" id="{{ form.first_name.id_for_label }}"
+                                        class="order-form-input" placeholder=" "
+                                        value="{{ form.first_name.value|default:'' }}">
+                                    <label for="{{ form.first_name.id_for_label }}" class="order-form-label">姓</label>
+                                    {% if form.first_name.errors %}
+                                        <span class="order-error-text">
+                                            <i class="fa fa-times-circle"></i> {{ form.first_name.errors.0 }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="order-form-group">
+                                    <input type="text" name="{{ form.last_name.name }}" id="{{ form.last_name.id_for_label }}"
+                                        class="order-form-input" placeholder=" "
+                                        value="{{ form.last_name.value|default:'' }}">
+                                    <label for="{{ form.last_name.id_for_label }}" class="order-form-label">名</label>
+                                    {% if form.last_name.errors %}
+                                        <span class="order-error-text">
+                                            <i class="fa fa-times-circle"></i> {{ form.last_name.errors.0 }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 邮箱 -->
+                        <div class="order-form-group">
+                            <input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}"
+                                class="order-form-input" placeholder=" "
+                                value="{{ form.email.value|default:'' }}">
+                            <label for="{{ form.email.id_for_label }}" class="order-form-label">邮箱</label>
+                            {% if form.email.errors %}
+                                <span class="order-error-text">
+                                    <i class="fa fa-times-circle"></i> {{ form.email.errors.0 }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- 地址 -->
+                        <div class="order-form-group">
+                            <input type="text" name="{{ form.address.name }}" id="{{ form.address.id_for_label }}"
+                                class="order-form-input" placeholder=" "
+                                value="{{ form.address.value|default:'' }}">
+                            <label for="{{ form.address.id_for_label }}" class="order-form-label">详细地址</label>
+                            {% if form.address.errors %}
+                                <span class="order-error-text">
+                                    <i class="fa fa-times-circle"></i> {{ form.address.errors.0 }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- 邮政编码 + 城市 -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="order-form-group">
+                                    <input type="text" name="{{ form.postal_code.name }}" id="{{ form.postal_code.id_for_label }}"
+                                        class="order-form-input" placeholder=" "
+                                        value="{{ form.postal_code.value|default:'' }}">
+                                    <label for="{{ form.postal_code.id_for_label }}" class="order-form-label">邮政编码</label>
+                                    {% if form.postal_code.errors %}
+                                        <span class="order-error-text">
+                                            <i class="fa fa-times-circle"></i> {{ form.postal_code.errors.0 }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="order-form-group">
+                                    <input type="text" name="{{ form.city.name }}" id="{{ form.city.id_for_label }}"
+                                        class="order-form-input" placeholder=" "
+                                        value="{{ form.city.value|default:'' }}">
+                                    <label for="{{ form.city.id_for_label }}" class="order-form-label">城市</label>
+                                    {% if form.city.errors %}
+                                        <span class="order-error-text">
+                                            <i class="fa fa-times-circle"></i> {{ form.city.errors.0 }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 提交按钮 -->
+                        <button type="submit" class="order-submit-btn">
+                            <i class="fa fa-shopping-cart"></i>
+                            <span>提交订单</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：订单摘要 -->
+        <div class="col-md-4">
+            <div class="order-card">
+                <div class="order-card-header">
+                    <i class="fa fa-list-alt icon"></i>
+                    <h3>订单摘要</h3>
+                </div>
+                <div class="order-card-body">
+                    <table class="order-summary-table">
+                        <tbody>
+                            <!-- 购物车商品列表 -->
+                            {% for item in cart %}
+                                <tr>
+                                    <td>{{ item.product.name }} <span class="order-muted-text">x{{ item.quantity }}</span></td>
+                                    <td>¥{{ item.total_price }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center order-muted-text">
+                                        <i class="fa fa-shopping-basket"></i> 购物车为空
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+                            <!-- 订单总计 -->
+                            {% if cart %}
+                                <tr class="summary-total-row">
+                                    <td>订单总计</td>
+                                    <td>¥{{ cart.get_total_price }}</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+
+                    <!-- 小提示 -->
+                    {% if cart %}
+                        <p class="order-muted-text">
+                            <i class="fa fa-info-circle"></i> 金额已包含税费，运费将根据收货地址计算
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

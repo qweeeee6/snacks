@@ -1,0 +1,160 @@
+<!-- templates/accounts/apply_merchant.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}申请成为商户{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">申请成为商户</h4>
+                </div>
+                <div class="card-body">
+                    {% if user.is_merchant %}
+                        <div class="alert alert-info">
+                            您已经是商户，无需再次申请。
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'accounts:profile' %}" class="btn btn-primary">返回个人资料</a>
+                        </div>
+                    {% elif user.merchant_application %}
+                        <div class="alert alert-warning">
+                            您已经提交了商户申请，正在审核中。请耐心等待管理员审核。
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'accounts:profile' %}" class="btn btn-primary">返回个人资料</a>
+                        </div>
+                    {% else %}
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.shop_name.id_for_label }}" class="form-label">店铺名称</label>
+                                {{ form.shop_name }}
+                                {% if form.shop_name.errors %}
+                                    <div class="text-danger">
+                                        {{ form.shop_name.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.shop_description.id_for_label }}" class="form-label">店铺描述</label>
+                                {{ form.shop_description }}
+                                {% if form.shop_description.errors %}
+                                    <div class="text-danger">
+                                        {{ form.shop_description.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.business_license.id_for_label }}" class="form-label">营业执照</label>
+                                {{ form.business_license }}
+                                <div class="form-text">请上传清晰的营业执照图片</div>
+                                {% if form.business_license.errors %}
+                                    <div class="text-danger">
+                                        {{ form.business_license.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.id_card.id_for_label }}" class="form-label">身份证件</label>
+                                {{ form.id_card }}
+                                <div class="form-text">请上传清晰的身份证正反面图片</div>
+                                {% if form.id_card.errors %}
+                                    <div class="text-danger">
+                                        {{ form.id_card.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.contact_phone.id_for_label }}" class="form-label">联系电话</label>
+                                {{ form.contact_phone }}
+                                {% if form.contact_phone.errors %}
+                                    <div class="text-danger">
+                                        {{ form.contact_phone.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.contact_email.id_for_label }}" class="form-label">联系邮箱</label>
+                                {{ form.contact_email }}
+                                {% if form.contact_email.errors %}
+                                    <div class="text-danger">
+                                        {{ form.contact_email.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.bank_account.id_for_label }}" class="form-label">银行账户</label>
+                                {{ form.bank_account }}
+                                {% if form.bank_account.errors %}
+                                    <div class="text-danger">
+                                        {{ form.bank_account.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                                    <label class="form-check-label" for="termsCheck">
+                                        我已阅读并同意<a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">商户协议</a>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="{% url 'accounts:profile' %}" class="btn btn-secondary me-md-2">取消</a>
+                                <button type="submit" class="btn btn-primary">提交申请</button>
+                            </div>
+                        </form>
+                        
+                        <!-- 商户协议模态框 -->
+                        <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="termsModalLabel">商户协议</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <h6>1. 商户资格</h6>
+                                        <p>申请成为商户的用户必须年满18周岁，具备完全民事行为能力，并拥有合法的经营资质。</p>
+                                        
+                                        <h6>2. 商品要求</h6>
+                                        <p>商户必须确保所售商品符合国家相关法律法规，不得销售假冒伪劣、侵权或违禁商品。</p>
+                                        
+                                        <h6>3. 服务承诺</h6>
+                                        <p>商户应提供优质的客户服务，及时处理订单和客户咨询，保障消费者权益。</p>
+                                        
+                                        <h6>4. 费用与结算</h6>
+                                        <p>平台将收取一定比例的交易佣金，具体费率以平台公布为准。结算周期为每月一次。</p>
+                                        
+                                        <h6>5. 账户安全</h6>
+                                        <p>商户应妥善保管账户信息，因账户信息泄露导致的损失由商户自行承担。</p>
+                                        
+                                        <h6>6. 协议变更</h6>
+                                        <p>平台有权根据业务需要修改本协议，修改后的协议将在平台上公布，自公布之日起生效。</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
